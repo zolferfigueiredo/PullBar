@@ -23,6 +23,7 @@ struct PreferencesView: View {
     @Default(.showStatusIcon) var showStatusIcon
     @Default(.oldestFirst) var oldestFirst
     @Default(.showOpenAll) var showOpenAll
+    @Default(.countUniqueApprovals) var countUniqueApprovals
 
     @Default(.refreshRate) var refreshRate
     @Default(.buildType) var builtType
@@ -122,6 +123,8 @@ struct PreferencesView: View {
                     Toggle("Avatar", isOn: $showAvatar)
                     Toggle("Labels", isOn: $showLabels)
                     Toggle("Status icon", isOn: $showStatusIcon)
+                    Toggle("Unique approvals", isOn: $countUniqueApprovals)
+                        .help("Count each reviewer once, and ignore approvals from reviewers who were asked to review again")
                     Toggle("\"Open all PRs\" when there is more than one", isOn: $showOpenAll)
                     VStack(alignment: .leading, spacing: 3) {
                         Toggle("Menubar number by checks status", isOn: $counterByChecks)
