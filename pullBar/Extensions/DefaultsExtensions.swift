@@ -33,6 +33,8 @@ extension Defaults.Keys {
     // Which count is shown next to the menubar icon: the id of a category, or
     // `counterNone`.
     static let counterSelection = Key<String>("counterSelection", default: BuiltinTemplate.reviewRequested.seedId)
+    // Splits that count into passed, running and failed checks, see `ChecksStatus`.
+    static let counterByChecks = Key<Bool>("counterByChecks", default: false)
 
     static let notifyNewPulls = Key<Bool>("notifyNewPulls", default: false)
     static let playSoundOnNewPulls = Key<Bool>("playSoundOnNewPulls", default: false)

@@ -24,6 +24,7 @@ struct PreferencesView: View {
     @Default(.refreshRate) var refreshRate
     @Default(.buildType) var builtType
     @Default(.counterSelection) var counterSelection
+    @Default(.counterByChecks) var counterByChecks
 
     @Default(.notifyNewPulls) var notifyNewPulls
     @Default(.playSoundOnNewPulls) var playSoundOnNewPulls
@@ -62,6 +63,20 @@ struct PreferencesView: View {
                 HStack(alignment: .center) {
                     Text("Show Labels:").frame(width: 120, alignment: .trailing)
                     Toggle("", isOn: $showLabels)
+                }
+
+                HStack(alignment: .top) {
+                    Text("Menubar Number:").frame(width: 120, alignment: .trailing)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Toggle("Show number by checks status", isOn: $counterByChecks)
+                        HStack(spacing: 8) {
+                            Text("Passed").foregroundColor(Color(ChecksStatus.passed.color))
+                            Text("Running").foregroundColor(Color(ChecksStatus.running.color))
+                            Text("Failed").foregroundColor(Color(ChecksStatus.failed.color))
+                        }
+                        .font(.footnote)
+                        .padding(.leading, 20)
+                    }
                 }
 
                 HStack(alignment: .center) {

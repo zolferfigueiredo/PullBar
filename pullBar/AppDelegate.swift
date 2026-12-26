@@ -163,6 +163,7 @@ extension AppDelegate {
             !$0.filter.trimmingCharacters(in: .whitespaces).isEmpty
         }
         let counter = Defaults[.counterSelection]
+        let counterByChecks = Defaults[.counterByChecks]
 
         var pullsByCategory: [String: [Edge]] = [:]
 
@@ -183,6 +184,7 @@ extension AppDelegate {
             // the new ones are ready to replace them.
             self.menu.removeAllItems()
             self.statusBarItem.button?.title = ""
+            self.statusBarItem.button?.toolTip = nil
 
             var listed = Set<URL>()
             self.currentPulls = categories.flatMap { pullsByCategory[$0.id] ?? [] }
@@ -223,15 +225,37 @@ extension AppDelegate {
                 }
             }
 
-            let counterCount = (shownByCategory[counter] ?? []).count
-            if counterCount > 0 {
-                self.statusBarItem.button?.title = String(counterCount)
+            let countedPulls = shownByCategory[counter] ?? []
+            if counterByChecks {
+                self.showChecksCounter(countedPulls)
+            } else if !countedPulls.isEmpty {
+                self.statusBarItem.button?.title = String(countedPulls.count)
             }
 
             self.addMenuFooterItems()
             // Unfiltered, so a pull request doesn't look new once it is unignored.
             self.alertNewPulls(categories: categories, pullsByCategory: pullsByCategory, ignored: ignored)
         }
+    }
+
+    /// Shows how many pull requests passed, are running and failed, as colored numbers. Zeros are left out.
+    func showChecksCounter(_ pulls: [Edge]) {
+        let byStatus = Dictionary(grouping: pulls) {
+            ChecksStatus(state: $0.node.checksRollup?.nodes.first?.commit.statusCheckRollup?.state)
+        }
+        let title = NSMutableAttributedString()
+        var summary: [String] = []
+
+        for status in ChecksStatus.allCases {
+            guard let count = byStatus[status]?.count else { continue }
+            title.appendString(string: summary.isEmpty ? "\(count)" : " \(count)", color: status.color, fontSize: NSFont.menuBarFont(ofSize: 0).pointSize)
+            summary.append("\(count) \(status.rawValue)")
+        }
+
+        guard !summary.isEmpty else { return }
+        statusBarItem.button?.attributedTitle = title
+        // Says in words what the colors mean.
+        statusBarItem.button?.toolTip = summary.joined(separator: ", ")
     }
 
     /// A filter with no earlier result (first refresh, new or edited category) only records a baseline.
@@ -405,16 +429,16 @@ extension AppDelegate {
                 }
             }
             
-            else if let statusCheckRollup = commits.nodes[0].commit.statusCheckRollup {
+            else if let contexts = commits.nodes[0].commit.statusCheckRollup?.contexts {
                 
-                if statusCheckRollup.contexts.nodes.count > 0 {
+                if contexts.nodes.count > 0 {
                     issueItem.submenu = NSMenu()
                     issueItemTitle
                         .appendSeparator()
                         .appendIcon(iconName: "checklist", color: NSColor.secondaryLabelColor)
                 }
                 
-                for check in statusCheckRollup.contexts.nodes {
+                for check in contexts.nodes {
                     let itemTitle = NSMutableAttributedString()
                     itemTitle.appendString(string: check.name ?? check.context ?? "<empty>", color: NSColor(.primary))
                     itemTitle.appendNewLine()

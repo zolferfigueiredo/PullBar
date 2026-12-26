@@ -5,7 +5,7 @@
 //  Created by Pavel Makhov on 2021-11-10.
 //
 
-import Foundation
+import AppKit
 
 struct GraphQlSearchResp: Codable {
     var data: Data
@@ -61,6 +61,7 @@ struct Pull: Codable {
     var author: User?
     var repository: Repository
     var commits: CommitsNodes?
+    var checksRollup: CommitsNodes?
     var labels: Nodes<Label>
     var isDraft: Bool
     var isReadByViewer: Bool
@@ -77,6 +78,7 @@ struct Pull: Codable {
         case author
         case repository
         case commits
+        case checksRollup
         case labels
         case isDraft
         case isReadByViewer
@@ -249,11 +251,40 @@ struct Label: Codable, Hashable {
 
 struct StatusCheckRollup: Codable, Hashable {
     var state: String
-    var contexts: ContextNodes
+    var contexts: ContextNodes?
     
     enum CodingKeys: String, CodingKey {
         case state
         case contexts
+    }
+}
+
+/// The outcome of all checks of a pull request, in the order the menubar counts them.
+enum ChecksStatus: String, CaseIterable {
+    case passed
+    case running
+    case failed
+
+    /// `state` is GitHub's `StatusState`, nil for a pull request without checks: nothing holds that one back.
+    init(state: String?) {
+        switch state {
+        case "FAILURE", "ERROR": self = .failed
+        case "PENDING", "EXPECTED": self = .running
+        default: self = .passed
+        }
+    }
+
+    /// The colors of the status dot on github.com, in light and dark mode.
+    var color: NSColor {
+        let (light, dark): (String, String)
+        switch self {
+        case .passed: (light, dark) = ("1a7f37", "3fb950")
+        case .running: (light, dark) = ("9a6700", "d29922")
+        case .failed: (light, dark) = ("d1242f", "f85149")
+        }
+        return NSColor(name: nil) {
+            hexColor(hex: $0.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? dark : light)
+        }
     }
 }
 
