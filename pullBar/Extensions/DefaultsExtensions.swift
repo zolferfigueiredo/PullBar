@@ -169,11 +169,11 @@ enum BuildType: String, Defaults.Serializable, CaseIterable, Identifiable {
 
         switch self {
         case .checks:
-            return "checks"
+            return "Checks"
         case .commitStatus:
-            return "commit statuses"
+            return "Commit statuses"
         case .none:
-            return "none"
+            return "None"
         }
     }
 }
