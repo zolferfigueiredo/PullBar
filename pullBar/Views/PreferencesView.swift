@@ -45,94 +45,11 @@ struct PreferencesView: View {
     var body: some View {
 
         TabView {
-            Form {
-                HStack(alignment: .center) {
-                    Text("Build Information:").frame(width: 120, alignment: .trailing)
-                    Picker("", selection: $builtType, content: {
-                        ForEach(BuildType.allCases) { bt in
-                            Text(bt.description)
-                        }
-                    })
-                    .labelsHidden()
-                    .pickerStyle(RadioGroupPickerStyle())
-                    .frame(width: 120)
-                }
-
-                HStack(alignment: .center) {
-                    Text("Show Avatar:").frame(width: 120, alignment: .trailing)
-                    Toggle("", isOn: $showAvatar)
-                }
-
-                HStack(alignment: .center) {
-                    Text("Show Labels:").frame(width: 120, alignment: .trailing)
-                    Toggle("", isOn: $showLabels)
-                }
-
-                HStack(alignment: .center) {
-                    Text("Status Icon:").frame(width: 120, alignment: .trailing)
-                    Toggle("Show whether the checks passed, are running or failed", isOn: $showStatusIcon)
-                }
-
-                HStack(alignment: .center) {
-                    Text("List Order:").frame(width: 120, alignment: .trailing)
-                    Picker("", selection: $oldestFirst) {
-                        Text("Oldest to newest").tag(true)
-                        Text("Newest to oldest").tag(false)
-                    }
-                    .labelsHidden()
-                    .pickerStyle(MenuPickerStyle())
-                    .fixedSize()
-                }
-
-                HStack(alignment: .center) {
-                    Text("Open All:").frame(width: 120, alignment: .trailing)
-                    Toggle("Show \"Open all PRs\" when there is more than one", isOn: $showOpenAll)
-                }
-
-                HStack(alignment: .top) {
-                    Text("Menubar Number:").frame(width: 120, alignment: .trailing)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Toggle("Show number by checks status", isOn: $counterByChecks)
-                        HStack(spacing: 8) {
-                            Text("Passed").foregroundColor(Color(ChecksStatus.passed.color))
-                            Text("Running").foregroundColor(Color(ChecksStatus.running.color))
-                            Text("Failed").foregroundColor(Color(ChecksStatus.failed.color))
-                        }
-                        .font(.footnote)
-                        .padding(.leading, 20)
-                    }
-                }
-
-                HStack(alignment: .center) {
-                    Text("Refresh Rate:").frame(width: 120, alignment: .trailing)
-                    Picker("", selection: $refreshRate, content: {
-                        Text("1 minute").tag(1)
-                        Text("5 minutes").tag(5)
-                        Text("10 minutes").tag(10)
-                        Text("15 minutes").tag(15)
-                        Text("30 minutes").tag(30)
-                    }).labelsHidden()
-                        .pickerStyle(MenuPickerStyle())
-                        .frame(width: 100)
-                }
-
-                HStack(alignment: .center) {
-                    Text("Launch at login:").frame(width: 120, alignment: .trailing)
-                    LaunchAtLogin.Toggle {
-                        Text("")
-                    }
-                }
-
-            }
-            .padding(8)
-            .frame(maxWidth: .infinity)
-            .tabItem{Text("General")}
+            generalTab
+                .tabItem{Text("General")}
 
             categoriesTab
                 .tabItem{Text("Categories")}
-
-            notificationsTab
-                .tabItem{Text("Notifications")}
 
             ignoredTab
                 .tabItem{Text("Ignored")}
@@ -186,6 +103,95 @@ struct PreferencesView: View {
         .frame(width: 780)
         .padding()
 
+    }
+
+    private var generalTab: some View {
+        Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 12, verticalSpacing: 12) {
+            GridRow {
+                Text("Build Information:").gridColumnAlignment(.trailing)
+                Picker("", selection: $builtType) {
+                    ForEach(BuildType.allCases) { bt in
+                        Text(bt.description)
+                    }
+                }
+                .settingsMenu()
+            }
+            GridRow {
+                Text("Show:")
+                VStack(alignment: .leading, spacing: 7) {
+                    Toggle("Avatar", isOn: $showAvatar)
+                    Toggle("Labels", isOn: $showLabels)
+                    Toggle("Status icon", isOn: $showStatusIcon)
+                    Toggle("\"Open all PRs\" when there is more than one", isOn: $showOpenAll)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Toggle("Menubar number by checks status", isOn: $counterByChecks)
+                        HStack(spacing: 8) {
+                            Text("Passed").foregroundColor(Color(ChecksStatus.passed.color))
+                            Text("Running").foregroundColor(Color(ChecksStatus.running.color))
+                            Text("Failed").foregroundColor(Color(ChecksStatus.failed.color))
+                        }
+                        .font(.footnote)
+                        .padding(.leading, 20)
+                    }
+                }
+            }
+            GridRow {
+                Text("Refresh Rate:")
+                Picker("", selection: $refreshRate) {
+                    Text("1 minute").tag(1)
+                    Text("5 minutes").tag(5)
+                    Text("10 minutes").tag(10)
+                    Text("15 minutes").tag(15)
+                    Text("30 minutes").tag(30)
+                }
+                .settingsMenu()
+            }
+            GridRow {
+                Text("Launch at login:")
+                LaunchAtLogin.Toggle { Text("Open PullBar when you log in") }
+            }
+
+            Divider().gridCellUnsizedAxes(.horizontal)
+
+            GridRow {
+                Text("Notifications:")
+                VStack(alignment: .leading, spacing: 7) {
+                    Toggle("Show notification", isOn: $notifyNewPulls)
+                        .onChange(of: notifyNewPulls) { enabled in
+                            if enabled {
+                                UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
+                            }
+                        }
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Toggle("Play sound", isOn: $playSoundOnNewPulls)
+                        Picker("", selection: $newPullSound) {
+                            ForEach(Self.systemSounds, id: \.self) { Text($0) }
+                        }
+                        .settingsMenu()
+                        .disabled(!playSoundOnNewPulls)
+                        .onChange(of: newPullSound) { NSSound(named: $0)?.play() }
+                    }
+                    Text("For new pull requests in any of your categories. If no notification appears, allow PullBar in System Settings > Notifications.")
+                        .font(.footnote)
+                        .foregroundColor(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(width: 340, alignment: .leading)
+                }
+            }
+
+            Divider().gridCellUnsizedAxes(.horizontal)
+
+            GridRow {
+                Text("List Order:")
+                Picker("", selection: $oldestFirst) {
+                    Text("Oldest to newest").tag(true)
+                    Text("Newest to oldest").tag(false)
+                }
+                .settingsMenu()
+            }
+        }
+        .padding()
+        .frame(maxWidth: .infinity)
     }
 
     /// Categories management tab: a scrollable, reorderable list of categories
@@ -282,40 +288,6 @@ struct PreferencesView: View {
         .frame(maxWidth: .infinity)
     }
 
-    private var notificationsTab: some View {
-        Form {
-            HStack(alignment: .center) {
-                Text("Show Notification:").frame(width: 120, alignment: .trailing)
-                Toggle("", isOn: $notifyNewPulls)
-                    .onChange(of: notifyNewPulls) { enabled in
-                        if enabled {
-                            UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
-                        }
-                    }
-            }
-
-            HStack(alignment: .center) {
-                Text("Play Sound:").frame(width: 120, alignment: .trailing)
-                Toggle("", isOn: $playSoundOnNewPulls)
-                Picker("", selection: $newPullSound) {
-                    ForEach(Self.systemSounds, id: \.self) { Text($0) }
-                }
-                .labelsHidden()
-                .pickerStyle(MenuPickerStyle())
-                .frame(width: 140)
-                .disabled(!playSoundOnNewPulls)
-                .onChange(of: newPullSound) { NSSound(named: $0)?.play() }
-            }
-
-            Text("PullBar alerts you when a new pull request shows up in any of your categories. If no notification appears, allow PullBar in System Settings > Notifications.")
-                .font(.footnote)
-                .foregroundColor(.secondary)
-                .padding(.top, 8)
-        }
-        .padding()
-        .frame(maxWidth: .infinity)
-    }
-
     private var ignoredTab: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Ignored pull requests are hidden from the menu, the menubar count and notifications.")
@@ -360,6 +332,19 @@ struct PreferencesView: View {
     private static let systemSounds = ((try? FileManager.default.contentsOfDirectory(atPath: "/System/Library/Sounds")) ?? [])
         .map { ($0 as NSString).deletingPathExtension }
         .sorted()
+}
+
+private extension View {
+    /// Pop-up menus of one width. macOS 26 shrinks them to their text unless told otherwise.
+    @ViewBuilder
+    func settingsMenu() -> some View {
+        let menu = labelsHidden().pickerStyle(MenuPickerStyle())
+        if #available(macOS 26, *) {
+            menu.buttonSizing(.flexible).frame(width: 160)
+        } else {
+            menu.frame(width: 160)
+        }
+    }
 }
 
 struct PreferencesView_Previews: PreviewProvider {

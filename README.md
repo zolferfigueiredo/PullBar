@@ -27,9 +27,9 @@ If you liked the PullBar, check the [PullBar Pro](https://menubar-apps.github.io
  - lists pull requests by creation date, oldest to newest or newest to oldest (**List Order** in the **General** tab of Preferences);
  - **Open all PRs** at the top of the menu opens every listed pull request at once, in the same order, when there is more than one (can be hidden in the **General** tab of Preferences);
  - hold Option while the menu is open, then click a pull request to copy its URL;
- - shows a notification, plays a sound, or both when a new pull request appears in one of your categories (set it up in the **Notifications** tab of Preferences);
+ - shows a notification, plays a sound, or both when a new pull request appears in one of your categories (set it up in the **General** tab of Preferences);
  - show check suites information;
- - can split the number next to the menu bar icon by checks status, in GitHub's colors: green for passed (or no checks), yellow for running, red for failed (turn on **Show number by checks status** in the **General** tab of Preferences).
+ - can split the number next to the menu bar icon by checks status, in GitHub's colors: green for passed (or no checks), yellow for running, red for failed (turn on **Menubar number by checks status** in the **General** tab of Preferences).
 
 # Installation
 
