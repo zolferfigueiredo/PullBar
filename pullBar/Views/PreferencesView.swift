@@ -20,6 +20,7 @@ struct PreferencesView: View {
 
     @Default(.showAvatar) var showAvatar
     @Default(.showLabels) var showLabels
+    @Default(.showOpenAll) var showOpenAll
 
     @Default(.refreshRate) var refreshRate
     @Default(.buildType) var builtType
@@ -63,6 +64,11 @@ struct PreferencesView: View {
                 HStack(alignment: .center) {
                     Text("Show Labels:").frame(width: 120, alignment: .trailing)
                     Toggle("", isOn: $showLabels)
+                }
+
+                HStack(alignment: .center) {
+                    Text("Open All:").frame(width: 120, alignment: .trailing)
+                    Toggle("Show \"Open all PRs\" when there is more than one", isOn: $showOpenAll)
                 }
 
                 HStack(alignment: .top) {

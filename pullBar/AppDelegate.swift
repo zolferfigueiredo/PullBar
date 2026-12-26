@@ -77,6 +77,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         NSWorkspace.shared.open(sender.representedObject as! URL)
     }
 
+    @objc
+    func openAllLinks(_ sender: NSMenuItem) {
+        (sender.representedObject as! [URL]).forEach { NSWorkspace.shared.open($0) }
+    }
+
     func migrateCategoriesIfNeeded() {
         if Defaults[.categoriesSchemaVersion] < 1 {
             Defaults[.categoriesSchemaVersion] = 1
@@ -193,6 +198,15 @@ extension AppDelegate {
 
             let ignored = Set(Defaults[.ignoredPulls].map(\.url))
             let shownByCategory = pullsByCategory.mapValues { $0.filter { !ignored.contains($0.node.url) } }
+
+            // Each pull request once, even when several categories list it.
+            let shownPulls = self.currentPulls.map(\.url).filter { !ignored.contains($0) }
+            if Defaults[.showOpenAll] && shownPulls.count > 1 {
+                let openAllItem = NSMenuItem(title: "Open all PRs", action: #selector(self.openAllLinks), keyEquivalent: "")
+                openAllItem.representedObject = shownPulls
+                self.menu.addItem(openAllItem)
+                self.menu.addItem(.separator())
+            }
 
             // Only categories that actually have pull requests are rendered.
             let visibleCategories = categories.filter { !(shownByCategory[$0.id] ?? []).isEmpty }
