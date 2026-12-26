@@ -26,6 +26,7 @@ If you liked the PullBar, check the [PullBar Pro](https://menubar-apps.github.io
  - shows an icon on each pull request for its checks: passed (or no checks), running or failed (can be hidden in the **General** tab of Preferences);
  - lists pull requests by creation date, oldest to newest or newest to oldest (**List Order** in the **General** tab of Preferences);
  - **Open all PRs** at the top of the menu opens every listed pull request at once, in the same order, when there is more than one (can be hidden in the **General** tab of Preferences);
+ - optionally counts only unique, current approvals: one per reviewer, ignoring those who were asked to review again (Preferences → General → Unique approvals);
  - hold Option while the menu is open, then click a pull request to copy its URL;
  - shows a notification, plays a sound, or both when a new pull request appears in one of your categories (set it up in the **General** tab of Preferences);
  - show check suites information;

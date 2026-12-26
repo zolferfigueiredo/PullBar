@@ -33,6 +33,7 @@ extension Defaults.Keys {
     static let oldestFirst = Key<Bool>("oldestFirst", default: true)
     // "Open all PRs" at the top of the menu, when it lists more than one.
     static let showOpenAll = Key<Bool>("showOpenAll", default: true)
+    static let countUniqueApprovals = Key<Bool>("countUniqueApprovals", default: false)
 
     static let refreshRate = Key<Int>("refreshRate", default: 5)
     static let buildType = Key<BuildType>("buildType", default: .none)
