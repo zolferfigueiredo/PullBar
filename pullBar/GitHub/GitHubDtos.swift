@@ -65,6 +65,10 @@ struct Pull: Codable {
     var labels: Nodes<Label>
     var isDraft: Bool
     var isReadByViewer: Bool
+
+    var checksStatus: ChecksStatus {
+        ChecksStatus(state: checksRollup?.nodes.first?.commit.statusCheckRollup?.state)
+    }
     
     enum CodingKeys: String, CodingKey {
         case url
@@ -285,6 +289,21 @@ enum ChecksStatus: String, CaseIterable {
         return NSColor(name: nil) {
             hexColor(hex: $0.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? dark : light)
         }
+    }
+
+    var icon: NSImage? {
+        let symbol: String
+        switch self {
+        case .passed: symbol = "checkmark.circle"
+        case .running: symbol = "clock"
+        case .failed: symbol = "xmark.circle"
+        }
+        guard let image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)?
+            .withSymbolConfiguration(.init(pointSize: 15, weight: .medium).applying(.init(paletteColors: [color]))) else { return nil }
+        // Drawn into a plain image, as a menu shrinks symbols.
+        let icon = NSImage(size: image.size, flipped: false) { image.draw(in: $0); return true }
+        icon.accessibilityDescription = "Checks \(rawValue)"
+        return icon
     }
 }
 

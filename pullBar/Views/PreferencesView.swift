@@ -20,6 +20,8 @@ struct PreferencesView: View {
 
     @Default(.showAvatar) var showAvatar
     @Default(.showLabels) var showLabels
+    @Default(.showStatusIcon) var showStatusIcon
+    @Default(.oldestFirst) var oldestFirst
     @Default(.showOpenAll) var showOpenAll
 
     @Default(.refreshRate) var refreshRate
@@ -64,6 +66,22 @@ struct PreferencesView: View {
                 HStack(alignment: .center) {
                     Text("Show Labels:").frame(width: 120, alignment: .trailing)
                     Toggle("", isOn: $showLabels)
+                }
+
+                HStack(alignment: .center) {
+                    Text("Status Icon:").frame(width: 120, alignment: .trailing)
+                    Toggle("Show whether the checks passed, are running or failed", isOn: $showStatusIcon)
+                }
+
+                HStack(alignment: .center) {
+                    Text("List Order:").frame(width: 120, alignment: .trailing)
+                    Picker("", selection: $oldestFirst) {
+                        Text("Oldest to newest").tag(true)
+                        Text("Newest to oldest").tag(false)
+                    }
+                    .labelsHidden()
+                    .pickerStyle(MenuPickerStyle())
+                    .fixedSize()
                 }
 
                 HStack(alignment: .center) {

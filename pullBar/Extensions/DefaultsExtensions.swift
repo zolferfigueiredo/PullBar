@@ -27,6 +27,10 @@ extension Defaults.Keys {
 
     static let showAvatar = Key<Bool>("showAvatar", default: false)
     static let showLabels = Key<Bool>("showLabels", default: true)
+    // The outcome of a pull request's checks, see `ChecksStatus`.
+    static let showStatusIcon = Key<Bool>("showStatusIcon", default: true)
+    // By creation date, in the menu and for "Open all PRs". False is newest first.
+    static let oldestFirst = Key<Bool>("oldestFirst", default: true)
     // "Open all PRs" at the top of the menu, when it lists more than one.
     static let showOpenAll = Key<Bool>("showOpenAll", default: true)
 

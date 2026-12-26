@@ -191,13 +191,18 @@ extension AppDelegate {
             self.statusBarItem.button?.title = ""
             self.statusBarItem.button?.toolTip = nil
 
+            let oldestFirst = Defaults[.oldestFirst]
+            let sorted = { (pulls: [Edge]) in
+                pulls.sorted { oldestFirst ? $0.node.createdAt < $1.node.createdAt : $0.node.createdAt > $1.node.createdAt }
+            }
+
             var listed = Set<URL>()
-            self.currentPulls = categories.flatMap { pullsByCategory[$0.id] ?? [] }
+            self.currentPulls = sorted(categories.flatMap { pullsByCategory[$0.id] ?? [] })
                 .filter { listed.insert($0.node.url).inserted }
                 .map { PullSummary(url: $0.node.url, title: $0.node.title, repository: $0.node.repository.name, number: $0.node.number) }
 
             let ignored = Set(Defaults[.ignoredPulls].map(\.url))
-            let shownByCategory = pullsByCategory.mapValues { $0.filter { !ignored.contains($0.node.url) } }
+            let shownByCategory = pullsByCategory.mapValues { sorted($0.filter { !ignored.contains($0.node.url) }) }
 
             // Each pull request once, even when several categories list it.
             let shownPulls = self.currentPulls.map(\.url).filter { !ignored.contains($0) }
@@ -247,6 +252,7 @@ extension AppDelegate {
             }
 
             self.addMenuFooterItems()
+            self.showImages(self.menu)
             // Unfiltered, so a pull request doesn't look new once it is unignored.
             self.alertNewPulls(categories: categories, pullsByCategory: pullsByCategory, ignored: ignored)
         }
@@ -254,9 +260,7 @@ extension AppDelegate {
 
     /// Shows how many pull requests passed, are running and failed, as colored numbers. Zeros are left out.
     func showChecksCounter(_ pulls: [Edge]) {
-        let byStatus = Dictionary(grouping: pulls) {
-            ChecksStatus(state: $0.node.checksRollup?.nodes.first?.commit.statusCheckRollup?.state)
-        }
+        let byStatus = Dictionary(grouping: pulls, by: \.node.checksStatus)
         let title = NSMutableAttributedString()
         var summary: [String] = []
 
@@ -330,6 +334,7 @@ extension AppDelegate {
         copyItem.keyEquivalentModifierMask = [.option]
         copyItem.representedObject = pull.node.url
         copyItem.toolTip = pull.node.url.absoluteString
+        copyItem.image = issueItem.image
         menu.addItem(copyItem)
 
         setAvatar(pull: pull, for: [issueItem, copyItem])
@@ -361,6 +366,15 @@ extension AppDelegate {
         let issueItemTitle = NSMutableAttributedString(string: "")
             .appendString(string: pull.node.isReadByViewer ? "" : "⏺ ", color: .systemBlue)
         
+        if Defaults[.showStatusIcon] {
+            // The avatar takes the image, so the icon moves into the title.
+            if Defaults[.showAvatar] {
+                issueItemTitle.appendIcon(pull.node.checksStatus.icon)
+            } else {
+                issueItem.image = pull.node.checksStatus.icon
+            }
+        }
+
         if (pull.node.isDraft) {
             issueItemTitle
                 .appendIcon(iconName: "git-draft-pull-request", color: NSColor.secondaryLabelColor)
@@ -430,7 +444,7 @@ extension AppDelegate {
                         } else if check.conclusion  == "FAILURE" {
                             buildItem.image = NSImage(named: "x-circle-fill")!.tint(color: NSColor(named: "red")!)
                             issueItemTitle.appendIcon(iconName: "dot-fill", color: NSColor(named: "red")!)
-                        } else if check.conclusion  == "ACTION_REQUIRED" {
+                        } else if check.conclusion == nil || check.conclusion  == "ACTION_REQUIRED" {
                             buildItem.image = NSImage(named: "issue-draft")!.tint(color: NSColor(named: "yellow")!)
                             issueItemTitle.appendIcon(iconName: "dot-fill", color: NSColor(named: "yellow")!)
                         } else {
@@ -465,7 +479,7 @@ extension AppDelegate {
                     
                     buildItem.toolTip = check.conclusion ?? check.state ?? ""
                     
-                    let status = check.conclusion ?? check.state ?? ""
+                    let status = check.conclusion ?? check.state ?? "PENDING"
                     switch status {
                     case "SUCCESS":
                         buildItem.image = NSImage(named: "check-circle-fill")!.tint(color: NSColor(named: "green")!)
@@ -495,6 +509,16 @@ extension AppDelegate {
         return issueItem
     }
     
+    /// macOS 27 hides menu item images unless an item asks to show its own (preferredImageVisibility = .visible, 1).
+    /// Set by key, as the macOS 26 SDK has no such property.
+    func showImages(_ menu: NSMenu) {
+        guard #available(macOS 27, *) else { return }
+        for item in menu.items {
+            if item.image != nil { item.setValue(1, forKey: "preferredImageVisibility") }
+            if let submenu = item.submenu { showImages(submenu) }
+        }
+    }
+
     func addMenuFooterItems() {
         self.menu.addItem(withTitle: "Refresh", action: #selector(self.refreshMenu), keyEquivalent: "")
         self.menu.addItem(.separator())

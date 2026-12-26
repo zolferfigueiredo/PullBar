@@ -112,21 +112,6 @@ public class GitHubClient {
             build = ""
         }
 
-        // Aliased, so it works with every Build Information choice, "none" included.
-        if Defaults[.counterByChecks] {
-            build += """
-
-        checksRollup: commits(last: 1) {
-            nodes {
-                commit {
-                    statusCheckRollup {
-                        state
-                    }
-                }
-            }
-        }
-        """
-        }
         
         
         return """
@@ -167,6 +152,16 @@ public class GitHubClient {
                                             login
                                         }
                                         viewerDidAuthor
+                                    }
+                                }
+                            }
+                            # Aliased, so it is there with every Build Information choice, "none" included.
+                            checksRollup: commits(last: 1) {
+                                nodes {
+                                    commit {
+                                        statusCheckRollup {
+                                            state
+                                        }
                                     }
                                 }
                             }
